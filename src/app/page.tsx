@@ -1,15 +1,23 @@
 import Link from "next/link";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
-import { ArticleCard } from "@/components/article-card";
+import { ArticleCard, Meta, Thumb } from "@/components/article-card";
 import { CompactList, Feed } from "@/components/feed";
-import { Badge, SectionHeader } from "@/components/ui/primitives";
+import { SectionHeader } from "@/components/ui/primitives";
 import {
   getCategories, getFeaturedArticles, getLatestArticles, getTopArticles, getByCategory,
 } from "@/lib/queries";
 import { getAllGuides } from "@/lib/guides";
+import type { ArticleCard as A } from "@/lib/types";
 
 export const revalidate = 60;
+
+function todayLabel() {
+  return new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo", month: "long", day: "numeric", weekday: "short",
+  }).format(new Date());
+}
 
 export default async function HomePage() {
   const [cats, featured, top, latest] = await Promise.all([
@@ -31,123 +39,105 @@ export default async function HomePage() {
     getByCategory("other",       { limit: 6 }),
   ]);
 
-  // Merge featured (manual/auto pinned) with the top-scored set, keeping
-  // featured items first and deduping by id. This becomes our single
-  // "今日のピックアップ" pool — there is no separate hero / top split.
+  // Featured (manual/auto pinned) first, then the top-scored set, deduped by id.
   const pickPool = [
     ...featured,
     ...top.filter((t) => !featured.some((f) => f.id === t.id)),
   ];
   const lead = pickPool[0];
-  const subPicks = pickPool.slice(1, 9); // 8 picks below the lead (2 rows × 4)
+  const subPicks = pickPool.slice(1, 9);
 
-  const latestGuide = getAllGuides()[0]; // featured editorial guide
+  const latestGuide = getAllGuides()[0];
+  const side = [
+    { title: "スマートホーム", slug: "smarthome", items: smarthome },
+    { title: "ロボティクス",   slug: "robotics",  items: robotics },
+    { title: "技術・素材",     slug: "tech",      items: tech },
+  ].filter((s) => s.items.length > 0);
 
   return (
     <>
       <Nav />
-      <main className="mx-auto max-w-screen-2xl px-4 py-6 lg:px-8 bg-grid">
-        {/* FEATURED GUIDE — long-form editorial promo, top of homepage for SEO + internal nav */}
-        {latestGuide && (
-          <Link
-            href={`/guide/${latestGuide.frontmatter.slug}`}
-            className="group mb-8 flex flex-col gap-3 rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/10 via-bg-soft to-bg p-6 transition hover:border-accent/60 lg:flex-row lg:items-center lg:gap-8"
-          >
-            <div className="shrink-0">
-              <Badge tone="accent">編集部ガイド</Badge>
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="font-display text-xl md:text-2xl font-semibold leading-snug tracking-tightish text-ink group-hover:text-accent">
-                {latestGuide.frontmatter.title}
-              </div>
-              <p className="mt-1 text-sm text-ink-soft line-clamp-2">{latestGuide.frontmatter.description}</p>
-            </div>
-            <div className="shrink-0 text-sm text-accent group-hover:translate-x-1 transition">読む →</div>
-          </Link>
-        )}
-
-        {/* TODAY'S PICKS (lead + 8 subs, merged hero) */}
+      <main className="mx-auto max-w-screen-xl px-4 pb-8 pt-6 lg:px-8">
+        {/* Today's picks: one lead story, then eight more */}
         <section className="mb-14">
-          <div className="mb-4 flex items-center gap-3">
-            <Badge tone="accent">TODAY · {new Date().toISOString().slice(0,10)}</Badge>
-            <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-ink-muted">今日のピックアップ</span>
-            <span className="ml-auto">
-              <Link href="/featured" className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted hover:text-accent">
-                もっと見る →
-              </Link>
-            </span>
+          <div className="mb-4 flex items-baseline justify-between gap-4">
+            <h1 className="flex flex-wrap items-baseline gap-x-3 text-xl font-bold tracking-tightish sm:text-2xl">
+              今日のピックアップ
+              <span className="whitespace-nowrap text-sm font-normal text-ink-muted">{todayLabel()}</span>
+            </h1>
+            <More href="/featured" />
           </div>
 
           {lead ? (
             <>
-              <div className="mb-4">
-                <HeroCard a={lead} />
-              </div>
+              <LeadStory a={lead} />
               {subPicks.length > 0 && (
-                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-                  {subPicks.map((a) => <ArticleCard key={a.id} a={a} />)}
+                <div className="mt-8">
+                  <Feed items={subPicks} columns={4} sticker={false} />
                 </div>
               )}
             </>
           ) : (
-            <div className="rounded-xl border border-dashed border-ink-line bg-bg-soft p-12 text-center text-ink-muted">
-              まもなく記事が届きます…
+            <div className="rounded-lg bg-bg-soft p-12 text-center text-ink-muted">
+              まだ記事がありません。次の更新までお待ちください。
             </div>
           )}
         </section>
 
-        {/* PRIMARY CATEGORIES */}
-        <CategoryStrip title="スマートフォン"     slug="smartphones" items={phones}     tag="01" />
-        <CategoryStrip title="スマホ周辺機器"      slug="charging"    items={charging}   tag="02" />
-        <CategoryStrip title="家電"               slug="appliances"  items={appliances} tag="03" />
-        <CategoryStrip title="ウェアラブル"        slug="wearables"   items={wearables}  tag="04" />
-        <CategoryStrip title="e-bike・モビリティ"  slug="ebikes"      items={ebikes}     tag="05" />
-        <CategoryStrip title="その他ガジェット"    slug="other"       items={other}      tag="06" />
+        {latestGuide && (
+          <Link
+            href={`/guide/${latestGuide.frontmatter.slug}`}
+            className="group mb-14 flex items-center gap-4 rounded-lg bg-bg-soft px-5 py-4 transition-colors hover:bg-bg-elev"
+          >
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-bold text-accent">選び方ガイド</div>
+              <div className="mt-0.5 font-bold leading-snug line-clamp-2">{latestGuide.frontmatter.title}</div>
+            </div>
+            <ChevronRight size={20} className="shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </Link>
+        )}
 
-        {/* LATEST + SIDE */}
-        <section className="mb-16 grid gap-8 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <SectionHeader
-              tag="07 // LATEST"
-              title="最新記事"
-              accessory={<Link href="/latest" className="hover:text-accent">すべて見る →</Link>}
-            />
-            <Feed items={latest} columns={2} />
+        <CategoryStrip title="スマートフォン"     slug="smartphones" items={phones} />
+        <CategoryStrip title="スマホ周辺機器"      slug="charging"    items={charging} />
+        <CategoryStrip title="家電"               slug="appliances"  items={appliances} />
+        <CategoryStrip title="ウェアラブル"        slug="wearables"   items={wearables} />
+        <CategoryStrip title="e-bike・モビリティ"  slug="ebikes"      items={ebikes} />
+        <CategoryStrip title="その他ガジェット"    slug="other"       items={other} />
+
+        {/* Newest across all sources, as a dense list */}
+        <section className="mb-14">
+          <SectionHeader title="新着記事" accessory={<More href="/latest" label="すべて見る" />} />
+          <div className="grid gap-x-8 md:grid-cols-2">
+            <CompactList items={latest.slice(0, Math.ceil(latest.length / 2))} />
+            <CompactList items={latest.slice(Math.ceil(latest.length / 2))} />
           </div>
-          <aside className="space-y-8">
-            <div>
-              <SectionHeader tag="08" title="スマートホーム" accessory={<Link href="/category/smarthome" className="hover:text-accent">もっと →</Link>} />
-              <CompactList items={smarthome} />
-            </div>
-            <div>
-              <SectionHeader tag="09" title="ロボティクス" accessory={<Link href="/category/robotics" className="hover:text-accent">もっと →</Link>} />
-              <CompactList items={robotics} />
-            </div>
-            <div>
-              <SectionHeader tag="10" title="技術・素材" accessory={<Link href="/category/tech" className="hover:text-accent">もっと →</Link>} />
-              <CompactList items={tech} />
-            </div>
-          </aside>
         </section>
 
-        {/* TAXONOMY */}
-        <section className="mb-10">
-          <SectionHeader tag="∞" title="すべてのカテゴリ" />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {cats.map((c) => (
-              <Link
-                key={c.id}
-                href={`/category/${c.slug}`}
-                className="group flex items-center justify-between rounded-xl border border-ink-line bg-bg-soft px-4 py-3 transition hover:border-accent/40"
-              >
-                <div>
-                  <div className="font-display text-sm font-semibold text-ink group-hover:text-accent">{c.name}</div>
-                  {c.description ? <div className="text-[11px] text-ink-muted line-clamp-1">{c.description}</div> : null}
-                </div>
-                <span className="font-mono text-[10px] text-ink-muted">P{c.priority}</span>
-              </Link>
+        {side.length > 0 && (
+          <section className="mb-14 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+            {side.map((s) => (
+              <div key={s.slug}>
+                <SectionHeader title={s.title} accessory={<More href={`/category/${s.slug}`} />} />
+                <CompactList items={s.items} />
+              </div>
             ))}
-          </div>
+          </section>
+        )}
+
+        <section>
+          <SectionHeader title="カテゴリから探す" />
+          <ul className="flex flex-wrap gap-2">
+            {cats.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={`/category/${c.slug}`}
+                  className="inline-block rounded-full bg-bg-soft px-4 py-2 text-sm text-ink-soft transition-colors hover:bg-bg-elev hover:text-ink"
+                >
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
       <Footer />
@@ -155,67 +145,56 @@ export default async function HomePage() {
   );
 }
 
-function CategoryStrip({ title, slug, items, tag }: { title: string; slug: string; items: any[]; tag: string }) {
+function More({ href, label = "もっと見る" }: { href: string; label?: string }) {
+  return (
+    <Link href={href} className="inline-flex shrink-0 items-center text-sm text-ink-soft hover:text-accent">
+      {label}
+      <ChevronRight size={16} aria-hidden />
+    </Link>
+  );
+}
+
+function CategoryStrip({ title, slug, items }: { title: string; slug: string; items: A[] }) {
   if (!items.length) return null;
   return (
-    <section className="mb-12">
-      <SectionHeader
-        tag={`${tag} // ${slug.toUpperCase()}`}
-        title={title}
-        accessory={<Link href={`/category/${slug}`} className="hover:text-accent">もっと →</Link>}
-      />
+    <section className="mb-14">
+      <SectionHeader title={title} accessory={<More href={`/category/${slug}`} />} />
       <Feed items={items} columns={3} />
     </section>
   );
 }
 
-/** Full-width editorial hero card. Image left, big title right. */
-function HeroCard({ a }: { a: any }) {
+/** The day's lead story: large 16:9 image beside the headline, stacked on phones. */
+function LeadStory({ a }: { a: A }) {
+  const href = `/article/${a.slug}`;
   return (
-    <article className="group relative grid gap-0 overflow-hidden rounded-2xl border border-ink-line bg-bg-soft shadow-card transition hover:border-accent/40 lg:grid-cols-2">
-      <Link href={`/article/${a.slug}`} className="block">
-        {a.thumbnail_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={a.thumbnail_url} alt={a.title} className="h-64 lg:h-80 w-full object-cover lg:border-r border-b lg:border-b-0 border-ink-line" loading="eager" />
-        ) : (
-          <div className="h-64 lg:h-80 w-full bg-gradient-to-br from-bg-elev via-bg-soft to-bg flex items-center justify-center lg:border-r border-b lg:border-b-0 border-ink-line">
-            <div className="font-mono text-[10px] tracking-[0.3em] text-ink-muted">NO IMAGE</div>
-          </div>
-        )}
+    <article className="group grid gap-4 md:grid-cols-5 md:gap-8">
+      <Link href={href} className="block md:col-span-3" tabIndex={-1} aria-hidden>
+        <Thumb url={a.thumbnail_url} alt="" eager className="sm:rounded-xl" />
       </Link>
-      <div className="flex flex-col justify-center gap-4 p-6 lg:p-10">
-        <div className="flex flex-wrap items-center gap-2">
-          {a.is_featured ? <Badge tone="accent">FEATURED</Badge> : <Badge tone="accent">LEAD</Badge>}
-          {a.category_slug ? (
-            <Link href={`/category/${a.category_slug}`} className="rounded-full border border-ink-line bg-bg-elev px-2.5 py-0.5 text-[11px] text-ink-soft hover:border-accent/40 hover:text-ink">
-              {a.category_name}
-            </Link>
-          ) : null}
-          <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
-            {a.published_at ? new Date(a.published_at).toISOString().slice(0,10) : ""}
-          </span>
-        </div>
-        <Link href={`/article/${a.slug}`} className="block">
-          <h2 className="font-display text-2xl md:text-3xl lg:text-4xl font-bold leading-tight tracking-tightish text-ink group-hover:text-accent line-clamp-3">
+      <div className="flex flex-col md:col-span-2 md:py-1">
+        {a.category_slug ? (
+          <Link href={`/category/${a.category_slug}`} className="mb-2 self-start text-sm font-bold text-accent hover:underline">
+            {a.category_name}
+          </Link>
+        ) : null}
+        <Link href={href} className="block">
+          <h2 className="text-2xl font-bold leading-snug tracking-tightish line-clamp-4 group-hover:text-accent lg:text-3xl lg:leading-snug">
             {a.title}
           </h2>
         </Link>
         {a.short_summary ? (
-          <p className="text-sm text-ink-soft leading-relaxed line-clamp-3">{a.short_summary}</p>
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft line-clamp-3 lg:text-base lg:leading-relaxed">{a.short_summary}</p>
         ) : null}
-        <div className="flex items-center justify-between gap-3 pt-3 border-t border-ink-line">
-          <div className="text-[11px] text-ink-muted">
-            {a.source_slug ? (
-              <Link href={`/source/${a.source_slug}`} className="hover:text-ink">{a.source_name}</Link>
-            ) : "—"}
-          </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 md:mt-auto md:pt-4">
+          <Meta a={a} />
           <a
             href={a.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-[11px] font-medium text-bg hover:bg-accent-hover"
+            className="inline-flex items-center gap-1 rounded-full bg-ink px-4 py-2 text-sm font-bold text-bg transition-colors hover:bg-accent"
           >
-            原文を読む ↗
+            原文を読む <ArrowUpRight size={16} aria-hidden />
           </a>
         </div>
       </div>

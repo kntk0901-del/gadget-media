@@ -1,9 +1,8 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { IBM_Plex_Sans_JP } from "next/font/google";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+const sans = IBM_Plex_Sans_JP({ weight: ["400", "500", "700"], subsets: ["latin"], variable: "--font-sans", display: "swap", preload: false });
 
 const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || "GADGET//WIRE";
 
@@ -28,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ja" className={`${inter.variable} ${display.variable}`}>
+    <html lang="ja" className={sans.variable}>
       <body className="min-h-screen bg-bg text-ink font-sans">
         {children}
       </body>

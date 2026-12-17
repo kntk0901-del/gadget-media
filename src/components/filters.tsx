@@ -3,7 +3,7 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useTransition } from "react";
 
 const SORTS = [
-  { value: "score", label: "スコア順" },
+  { value: "score", label: "注目順" },
   { value: "fresh", label: "新着" },
 ];
 
@@ -25,12 +25,12 @@ export function FeedFilters({ categories }: { categories: { slug: string; name: 
 
   return (
     <div className={`flex flex-wrap items-center gap-3 ${pending ? "opacity-70" : ""}`}>
-      <div className="flex items-center gap-1 rounded-full border border-ink-line bg-bg-soft p-1">
+      <div className="flex items-center gap-1 rounded-full bg-bg-soft p-1">
         {SORTS.map((s) => (
           <button
             key={s.value}
             onClick={() => update("sort", s.value)}
-            className={`rounded-full px-3 py-1 text-xs ${currentSort === s.value ? "bg-accent text-bg" : "text-ink-soft hover:bg-bg-elev"}`}
+            className={`rounded-full px-4 py-1.5 text-sm ${currentSort === s.value ? "bg-ink font-bold text-bg" : "text-ink-soft hover:text-ink"}`}
           >
             {s.label}
           </button>
@@ -40,7 +40,7 @@ export function FeedFilters({ categories }: { categories: { slug: string; name: 
       <select
         value={currentCat}
         onChange={(e) => update("cat", e.target.value)}
-        className="rounded-full border border-ink-line bg-bg-soft px-3 py-1.5 text-xs"
+        aria-label="カテゴリ" className="rounded-full bg-bg-soft px-4 py-2 text-sm"
       >
         <option value="">全カテゴリ</option>
         {categories.map((c) => (<option key={c.slug} value={c.slug}>{c.name}</option>))}
@@ -49,8 +49,8 @@ export function FeedFilters({ categories }: { categories: { slug: string; name: 
       <input
         defaultValue={currentTag}
         onKeyDown={(e) => { if (e.key === "Enter") update("tag", (e.target as HTMLInputElement).value); }}
-        placeholder="タグで絞り込み…"
-        className="w-36 rounded-full border border-ink-line bg-bg-soft px-3 py-1.5 text-xs placeholder:text-ink-muted focus:outline-none focus:border-accent/60"
+        aria-label="タグで絞り込み" placeholder="タグで絞り込み"
+        className="w-40 rounded-full bg-bg-soft px-4 py-2 text-sm placeholder:text-ink-muted focus:bg-bg focus:outline focus:outline-2 focus:outline-accent"
       />
     </div>
   );

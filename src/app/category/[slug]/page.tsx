@@ -4,7 +4,7 @@ import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { Feed } from "@/components/feed";
 import { FeedFilters } from "@/components/filters";
-import { Badge, SectionHeader } from "@/components/ui/primitives";
+import { PageHeader, SectionHeader } from "@/components/ui/primitives";
 import { getByCategory, getCategories } from "@/lib/queries";
 import { getGuidesForCategory } from "@/lib/guides";
 
@@ -34,29 +34,22 @@ export default async function CategoryPage({
   return (
     <>
       <Nav />
-      <main className="mx-auto max-w-screen-2xl px-4 py-6 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <Badge tone="accent">CATEGORY</Badge>
-            <h1 className="mt-2 font-display text-3xl font-bold tracking-tightish">{cat.name}</h1>
-            {cat.description ? <p className="mt-1 text-sm text-ink-muted">{cat.description}</p> : null}
-          </div>
+      <main className="mx-auto max-w-screen-xl px-4 pb-8 pt-8 lg:px-8">
+        <PageHeader title={cat.name} lead={cat.description}>
           <FeedFilters categories={cats} />
-        </div>
+        </PageHeader>
         {guides.length > 0 && (
-          <section className="mb-10">
-            <SectionHeader tag="GUIDE" title="編集部の選び方ガイド" accessory={guides.length === 1 ? "1 本" : `${guides.length} 本`} />
+          <section className="mb-12">
+            <SectionHeader tag="GUIDE" title="選び方ガイド" />
             <div className="grid gap-3 sm:grid-cols-2">
               {guides.map((g) => (
                 <Link
                   key={g.frontmatter.slug}
                   href={`/guide/${g.frontmatter.slug}`}
-                  className="group flex flex-col gap-2 rounded-xl border border-accent/30 bg-gradient-to-br from-accent/10 via-bg-soft to-bg p-5 transition hover:border-accent/60"
+                  className="group flex flex-col gap-1.5 rounded-lg bg-bg-soft p-5 transition-colors hover:bg-bg-elev"
                 >
-                  <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-accent">
-                    GUIDE · {g.frontmatter.publishedAt}
-                  </div>
-                  <div className="font-display text-base md:text-lg font-semibold leading-snug tracking-tightish text-ink group-hover:text-accent line-clamp-2">
+                  <div className="text-xs text-ink-muted">{g.frontmatter.publishedAt}</div>
+                  <div className="text-base font-bold leading-snug text-ink group-hover:text-accent line-clamp-2 md:text-lg">
                     {g.frontmatter.title}
                   </div>
                   <p className="text-xs text-ink-soft line-clamp-2">{g.frontmatter.description}</p>
@@ -66,7 +59,7 @@ export default async function CategoryPage({
           </section>
         )}
 
-        <SectionHeader tag={params.slug.toUpperCase()} title={sort === "fresh" ? "新着順" : "スコア順"} accessory={`${items.length} 件`} />
+        <SectionHeader tag={params.slug.toUpperCase()} title={sort === "fresh" ? "新着順" : "注目順"} accessory={`${items.length}件`} />
         <Feed items={items} columns={3} />
       </main>
       <Footer />

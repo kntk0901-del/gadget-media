@@ -1,7 +1,7 @@
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { Feed } from "@/components/feed";
-import { Badge } from "@/components/ui/primitives";
+import { Empty, PageHeader } from "@/components/ui/primitives";
 import { searchArticles } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -19,20 +19,16 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
   return (
     <>
       <Nav />
-      <main className="mx-auto max-w-screen-2xl px-4 py-6 lg:px-8">
-        <div className="mb-8">
-          <Badge tone="accent">SEARCH</Badge>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tightish">{q ? `「${q}」の検索結果` : "検索"}</h1>
-          <p className="mt-1 text-sm text-ink-muted">{q ? `${items.length} 件ヒット` : "ブランド名・モデル名・トピックで検索"}</p>
-        </div>
+      <main className="mx-auto max-w-screen-xl px-4 pb-8 pt-8 lg:px-8">
+        <PageHeader title={q ? `「${q}」の検索結果` : "検索"} lead={q ? `${items.length}件見つかりました` : "ブランド名・製品名・トピックで探せます"} />
 
-        <form action="/search" className="mb-8 flex gap-2">
+        <form action="/search" className="mb-10 flex max-w-2xl gap-2">
           <input name="q" defaultValue={q} placeholder="例: Anker GaN、Pixel 10、ロボット掃除機…"
-                 className="flex-1 rounded-full border border-ink-line bg-bg-soft px-4 py-2 text-sm focus:outline-none focus:border-accent/60" />
-          <button className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-bg hover:bg-accent-hover">検索</button>
+                 aria-label="検索キーワード" className="min-w-0 flex-1 rounded-full bg-bg-soft px-5 py-3 text-base placeholder:text-ink-muted focus:bg-bg focus:outline focus:outline-2 focus:outline-accent" />
+          <button className="shrink-0 rounded-full bg-ink px-6 py-3 text-sm font-bold text-bg hover:bg-accent">検索</button>
         </form>
 
-        <Feed items={items} columns={3} />
+        {q ? (items.length ? <Feed items={items} columns={3} /> : <Empty>「{q}」に一致する記事はありませんでした。別のキーワードでお試しください。</Empty>) : null}
       </main>
       <Footer />
     </>

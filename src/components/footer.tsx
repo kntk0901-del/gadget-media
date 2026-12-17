@@ -13,43 +13,36 @@ const CATEGORIES = [
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-ink-line bg-bg-soft">
-      <div className="mx-auto grid max-w-screen-2xl gap-10 px-4 py-12 lg:grid-cols-4 lg:px-8">
+    <footer className="mt-20 bg-bg-soft">
+      <div className="mx-auto grid max-w-screen-xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] lg:px-8">
         <div>
-          <div className="font-display text-xl font-bold tracking-tightish">{SITE_NAME}</div>
-          <p className="mt-3 max-w-xs text-sm text-ink-muted">
-            毎日キュレーションされる、ハードガジェット好きのためのフィード。要約とリンクのみ、原文はオリジナル媒体へ。
+          <div className="text-lg font-bold tracking-tight">{SITE_NAME}</div>
+          <p className="mt-3 max-w-md text-sm text-ink-soft">
+            ハードガジェットの新着を毎日まとめています。掲載するのは要約とリンクのみで、本文は各媒体でお読みください。記事の権利は元媒体に帰属します。
           </p>
         </div>
         <div>
-          <h4 className="font-mono text-[10px] uppercase tracking-[0.28em] text-accent mb-3">Categories</h4>
-          <ul className="space-y-1.5 text-sm">
+          <h4 className="mb-3 text-sm font-bold">カテゴリ</h4>
+          <ul className="space-y-2 text-sm">
             {CATEGORIES.map((c) => (
-              <li key={c.slug}><Link href={`/category/${c.slug}`} className="text-ink-soft hover:text-ink">{c.label}</Link></li>
+              <li key={c.slug}><Link href={`/category/${c.slug}`} className="text-ink-soft hover:text-ink hover:underline">{c.label}</Link></li>
             ))}
           </ul>
         </div>
         <div>
-          <h4 className="font-mono text-[10px] uppercase tracking-[0.28em] text-accent mb-3">Explore</h4>
-          <ul className="space-y-1.5 text-sm">
-            <li><Link href="/latest" className="text-ink-soft hover:text-ink">最新記事</Link></li>
-            <li><Link href="/featured" className="text-ink-soft hover:text-ink">今日のピックアップ</Link></li>
-            <li><Link href="/guide" className="text-ink-soft hover:text-ink">選び方ガイド</Link></li>
-            <li><Link href="/search" className="text-ink-soft hover:text-ink">検索</Link></li>
-            <li><a href="/feed.xml" className="text-ink-soft hover:text-ink">RSS</a></li>
+          <h4 className="mb-3 text-sm font-bold">さがす</h4>
+          <ul className="space-y-2 text-sm">
+            <li><Link href="/latest" className="text-ink-soft hover:text-ink hover:underline">新着記事</Link></li>
+            <li><Link href="/featured" className="text-ink-soft hover:text-ink hover:underline">今日のピックアップ</Link></li>
+            <li><Link href="/guide" className="text-ink-soft hover:text-ink hover:underline">選び方ガイド</Link></li>
+            <li><Link href="/search" className="text-ink-soft hover:text-ink hover:underline">検索</Link></li>
+            <li><a href="/feed.xml" className="text-ink-soft hover:text-ink hover:underline">RSS</a></li>
           </ul>
-        </div>
-        <div>
-          <h4 className="font-mono text-[10px] uppercase tracking-[0.28em] text-accent mb-3">About</h4>
-          <p className="text-xs text-ink-muted leading-relaxed">
-            記事内容の権利はすべて元媒体に帰属します。本サイトは要約と外部リンクのみを掲載し、本文は転載しません。
-          </p>
         </div>
       </div>
       <div className="border-t border-ink-line">
-        <div className="mx-auto max-w-screen-2xl px-4 py-4 text-[11px] text-ink-muted flex justify-between lg:px-8 font-mono">
-          <span>© {new Date().getFullYear()} {SITE_NAME}</span>
-          <span>BUILD · {new Date().toISOString().slice(0,10)}</span>
+        <div className="mx-auto max-w-screen-xl px-4 py-4 text-xs text-ink-muted lg:px-8">
+          © {new Date().getFullYear()} {SITE_NAME}
         </div>
       </div>
     </footer>

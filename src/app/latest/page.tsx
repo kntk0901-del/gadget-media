@@ -1,13 +1,13 @@
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { Feed } from "@/components/feed";
-import { Badge, SectionHeader } from "@/components/ui/primitives";
+import { PageHeader, SectionHeader } from "@/components/ui/primitives";
 import { FeedFilters } from "@/components/filters";
 import { getCategories, getLatestArticles, getByCategory } from "@/lib/queries";
 
 export const revalidate = 300;
 export const metadata = {
-  title: "最新記事 — すべての新着",
+  title: "新着記事",
   description: "全ソース横断、新着順のガジェット記事フィード。",
 };
 
@@ -23,16 +23,11 @@ export default async function LatestPage({ searchParams }: { searchParams: { cat
   return (
     <>
       <Nav />
-      <main className="mx-auto max-w-screen-2xl px-4 py-6 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <Badge tone="accent">FEED</Badge>
-            <h1 className="mt-2 font-display text-3xl font-bold tracking-tightish">最新記事</h1>
-            <p className="mt-1 text-sm text-ink-muted">毎日更新される、全ソース横断の新着フィード。</p>
-          </div>
+      <main className="mx-auto max-w-screen-xl px-4 pb-8 pt-8 lg:px-8">
+        <PageHeader title="新着記事" lead="すべての掲載元の新着を、毎日まとめて更新しています。">
           <FeedFilters categories={cats} />
-        </div>
-        <SectionHeader tag="ALL" title={catLabel ? `カテゴリ: ${catLabel}` : "すべてのソース"} accessory={`${items.length} 件`} />
+        </PageHeader>
+        <SectionHeader tag="ALL" title={catLabel ?? "すべてのカテゴリ"} accessory={`${items.length} 件`} />
         <Feed items={items} columns={3} />
       </main>
       <Footer />
